@@ -1,5 +1,7 @@
 # OpenCode Rune 用量面板 (usage-panel)
 
+**简体中文** | [English](README.en.md)
+
 在 OpenCode Rune 会话输入框上方显示当前会话的用量胶囊：上下文占用环形图与百分比、缓存命中率、token 速率。点击胶囊弹出上下文拆分与累计统计卡。
 
 ![用量胶囊与上下文弹层](assets/screenshot.png)
