@@ -1,0 +1,19 @@
+{
+  "pill.cacheHit": "캐시 적중률 {{hit}}",
+  "card.contextUsed": "컨텍스트 사용량 {{pct}}%",
+  "card.contextUsedPlain": "컨텍스트 사용량",
+  "card.breakdownLoading": "구성 요소 로딩 중…",
+  "cat.system": "시스템 프롬프트",
+  "cat.tools": "도구 정의",
+  "cat.messages": "대화 메시지",
+  "metric.total": "총 사용량",
+  "metric.input": "입력",
+  "metric.output": "출력",
+  "metric.cacheRead": "캐시 읽기",
+  "metric.cacheWrite": "캐시 쓰기",
+  "metric.rate": "속도",
+  "metric.session": "세션",
+  "metric.turnsSteps": "{{turns}}턴 · {{steps}}단계",
+  "rate.tipTurn": "전체 턴 {{tokens}} tok ÷ 생성 시간 {{seconds}}s",
+  "rate.tipPrevTurn": "이전 턴 {{tokens}} tok ÷ 생성 시간 {{seconds}}s"
+}

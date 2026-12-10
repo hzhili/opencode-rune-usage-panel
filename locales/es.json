@@ -1,0 +1,19 @@
+{
+  "pill.cacheHit": "Tasa de aciertos de caché {{hit}}",
+  "card.contextUsed": "Contexto usado {{pct}}%",
+  "card.contextUsedPlain": "Contexto usado",
+  "card.breakdownLoading": "Cargando desglose…",
+  "cat.system": "Prompt del sistema",
+  "cat.tools": "Definiciones de herramientas",
+  "cat.messages": "Mensajes de conversación",
+  "metric.total": "Total",
+  "metric.input": "Entrada",
+  "metric.output": "Salida",
+  "metric.cacheRead": "Lecturas de caché",
+  "metric.cacheWrite": "Escrituras de caché",
+  "metric.rate": "Velocidad",
+  "metric.session": "Sesión",
+  "metric.turnsSteps": "{{turns}} turnos · {{steps}} pasos",
+  "rate.tipTurn": "Turno completo {{tokens}} tok ÷ {{seconds}}s de generación",
+  "rate.tipPrevTurn": "Turno anterior {{tokens}} tok ÷ {{seconds}}s de generación"
+}

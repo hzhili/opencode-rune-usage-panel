@@ -1,0 +1,19 @@
+{
+  "pill.cacheHit": "Cache-Trefferquote {{hit}}",
+  "card.contextUsed": "Kontext verwendet {{pct}}%",
+  "card.contextUsedPlain": "Kontext verwendet",
+  "card.breakdownLoading": "Aufschlüsselung wird geladen…",
+  "cat.system": "Systemprompt",
+  "cat.tools": "Tool-Definitionen",
+  "cat.messages": "Nachrichten",
+  "metric.total": "Gesamt",
+  "metric.input": "Eingabe",
+  "metric.output": "Ausgabe",
+  "metric.cacheRead": "Cache gelesen",
+  "metric.cacheWrite": "Cache geschrieben",
+  "metric.rate": "Rate",
+  "metric.session": "Sitzung",
+  "metric.turnsSteps": "{{turns}} Runden · {{steps}} Schritte",
+  "rate.tipTurn": "Gesamte Runde {{tokens}} Token ÷ {{seconds}}s Generierung",
+  "rate.tipPrevTurn": "Vorherige Runde {{tokens}} Token ÷ {{seconds}}s Generierung"
+}
