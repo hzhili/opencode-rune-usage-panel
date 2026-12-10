@@ -1,5 +1,5 @@
 {
-  "pill.cacheHit": "Tasa de aciertos de caché {{hit}}",
+  "pill.cacheHit": "Aciertos {{hit}}",
   "card.contextUsed": "Contexto usado {{pct}}%",
   "card.contextUsedPlain": "Contexto usado",
   "card.breakdownLoading": "Cargando desglose…",

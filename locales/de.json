@@ -1,5 +1,5 @@
 {
-  "pill.cacheHit": "Cache-Trefferquote {{hit}}",
+  "pill.cacheHit": "Hitrate {{hit}}",
   "card.contextUsed": "Kontext verwendet {{pct}}%",
   "card.contextUsedPlain": "Kontext verwendet",
   "card.breakdownLoading": "Aufschlüsselung wird geladen…",
