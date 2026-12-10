@@ -4,7 +4,7 @@
 
 Shows the current session's usage as a pill above the composer in OpenCode Rune: a context-usage ring with percentage, cache hit rate, and token rate. Click the pill to open a context breakdown and cumulative stats card.
 
-![Usage pill and context popover](assets/screenshot.png)
+![Usage pill and context popover](assets/screenshot-en.png)
 
 ## Features
 
