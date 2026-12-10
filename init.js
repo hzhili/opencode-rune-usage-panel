@@ -446,7 +446,7 @@ module.exports = plugin.defineWindow(function (ctx) {
   function buildContextCard(s) {
     const pct = s.ctxPct !== null ? Math.round(s.ctxPct) : null;
     const header = ui.row({ justify: "between", w: "full", gap: 12 }, [
-      ui.text(pct !== null ? "上下文已用 " + pct + "%" : "上下文已用", { size: 13 }),
+      ui.text(pct !== null ? I18n.T("card.contextUsed", { pct: pct }) : I18n.T("card.contextUsedPlain"), { size: 13 }),
       ui.text(
         s.ctxMeasured && s.limit
           ? "~" + fmt.fmtTokens(s.ctxMeasured) + " / " + fmt.fmtTokens(s.limit)
@@ -486,7 +486,7 @@ module.exports = plugin.defineWindow(function (ctx) {
         ui.row({ justify: "between", w: "full", gap: 8 }, [
           ui.row({ gap: 8 }, [
             ui.box({ w: 8, h: 8, fill: ui.hex(c.color), radius: 2 }),
-            ui.text(c.label, { size: 12 }),
+            ui.text(I18n.T(c.key), { size: 12 }),
           ]),
           ui.text("~" + fmt.fmtTokens(v), { size: 12, color: "text-weak" }),
         ]),
