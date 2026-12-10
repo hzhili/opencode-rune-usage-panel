@@ -1,0 +1,19 @@
+{
+  "pill.cacheHit": "快取命中率 {{hit}}",
+  "card.contextUsed": "上下文已用 {{pct}}%",
+  "card.contextUsedPlain": "上下文已用",
+  "card.breakdownLoading": "拆分資料讀取中…",
+  "cat.system": "系統提示詞",
+  "cat.tools": "工具定義",
+  "cat.messages": "對話訊息",
+  "metric.total": "總用量",
+  "metric.input": "輸入",
+  "metric.output": "輸出",
+  "metric.cacheRead": "快取讀取",
+  "metric.cacheWrite": "快取寫入",
+  "metric.rate": "速率",
+  "metric.session": "會話",
+  "metric.turnsSteps": "{{turns}} 輪 · {{steps}} 步",
+  "rate.tipTurn": "整輪 {{tokens}} tok ÷ 生成時長 {{seconds}}s",
+  "rate.tipPrevTurn": "上一輪 {{tokens}} tok ÷ 生成時長 {{seconds}}s"
+}

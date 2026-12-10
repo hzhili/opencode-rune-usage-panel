@@ -12,15 +12,16 @@ const ui = require("@opencode/ui");
 const fmt = require("./format");
 
 const CATS = [
-  { slot: "system", label: "系统提示词", color: "#9CA3AF" },
-  { slot: "tools", label: "工具定义", color: "#8B5CF6" },
-  { slot: "messages", label: "对话消息", color: "#3B82F6" },
+  { slot: "system", key: "cat.system", color: "#9CA3AF" },
+  { slot: "tools", key: "cat.tools", color: "#8B5CF6" },
+  { slot: "messages", key: "cat.messages", color: "#3B82F6" },
 ];
 
 module.exports = plugin.defineWindow(function (ctx) {
   const Sessions = ctx.GetService("Sessions");
   const Server = ctx.GetService("Server");
   const Models = ctx.GetService("Models");
+  const I18n = ctx.GetService("I18n");
   const changed = ctx.CreateSignal();
 
   let stats = null;
@@ -34,6 +35,7 @@ module.exports = plugin.defineWindow(function (ctx) {
   let rawFor = null;
   const limitCache = {};
   let stickyRate = null;
+  let localeTick = 0;
 
   function asList(json) {
     if (Array.isArray(json)) return json;
@@ -331,7 +333,7 @@ module.exports = plugin.defineWindow(function (ctx) {
           stickyRate = cur.num / (cur.denMs / 1000);
           rateText = fmt.fmtRate(stickyRate);
           rateTip =
-            "整轮 " + fmt.fmtTokens(cur.num) + " tok ÷ 生成时长 " + (cur.denMs / 1000).toFixed(1) + "s";
+            I18n.T("rate.tipTurn", { tokens: fmt.fmtTokens(cur.num), seconds: (cur.denMs / 1000).toFixed(1) });
         } else if (curFinished) {
           rateText = "—";
         } else {
@@ -353,7 +355,7 @@ module.exports = plugin.defineWindow(function (ctx) {
             if (prevSteps.length > 0 && !prev.missing && prev.num > 0 && prev.denMs > 0) {
               shown = prev.num / (prev.denMs / 1000);
               shownTip =
-                "上一轮 " + fmt.fmtTokens(prev.num) + " tok ÷ 生成时长 " + (prev.denMs / 1000).toFixed(1) + "s";
+                I18n.T("rate.tipPrevTurn", { tokens: fmt.fmtTokens(prev.num), seconds: (prev.denMs / 1000).toFixed(1) });
             }
           }
           if (shown === null && stickyRate !== null) shown = stickyRate;
@@ -413,6 +415,12 @@ module.exports = plugin.defineWindow(function (ctx) {
   }
 
   try {
+    I18n.Changed.Connect(function () {
+      localeTick++;
+      changed.Fire();
+    });
+  } catch (e) {}
+  try {
     Sessions.RoutedChanged.Connect(function () {
       countsFor = null;
       fullFor = null;
@@ -459,7 +467,7 @@ module.exports = plugin.defineWindow(function (ctx) {
     if (!b) {
       return ui.col(cardStyle, [
         header,
-        ui.text("拆分数据读取中…", { size: 12, color: "text-weak" }),
+        ui.text(I18n.T("card.breakdownLoading"), { size: 12, color: "text-weak" }),
       ]);
     }
     const children = [header];
@@ -487,44 +495,44 @@ module.exports = plugin.defineWindow(function (ctx) {
     children.push(ui.divider({}));
     children.push(
       ui.row({ justify: "between", w: "full", gap: 8 }, [
-        ui.text("总用量", { size: 12, color: "text-weak" }),
+        ui.text(I18n.T("metric.total"), { size: 12, color: "text-weak" }),
         ui.text("~" + fmt.fmtTokens(s.prompt + s.output) + " tok", { size: 12 }),
       ]),
     );
     children.push(
       ui.row({ justify: "between", w: "full", gap: 8 }, [
-        ui.text("输入", { size: 12, color: "text-weak" }),
+        ui.text(I18n.T("metric.input"), { size: 12, color: "text-weak" }),
         ui.text("~" + fmt.fmtTokens(s.prompt) + " tok", { size: 12 }),
       ]),
     );
     children.push(
       ui.row({ justify: "between", w: "full", gap: 8 }, [
-        ui.text("输出", { size: 12, color: "text-weak" }),
+        ui.text(I18n.T("metric.output"), { size: 12, color: "text-weak" }),
         ui.text("~" + fmt.fmtTokens(s.output) + " tok", { size: 12 }),
       ]),
     );
     children.push(
       ui.row({ justify: "between", w: "full", gap: 8 }, [
-        ui.text("缓存读取", { size: 12, color: "text-weak" }),
+        ui.text(I18n.T("metric.cacheRead"), { size: 12, color: "text-weak" }),
         ui.text("~" + fmt.fmtTokens(s.cacheRead || 0) + " tok", { size: 12 }),
       ]),
     );
     children.push(
       ui.row({ justify: "between", w: "full", gap: 8 }, [
-        ui.text("缓存写入", { size: 12, color: "text-weak" }),
+        ui.text(I18n.T("metric.cacheWrite"), { size: 12, color: "text-weak" }),
         ui.text("~" + fmt.fmtTokens(s.cacheWrite || 0) + " tok", { size: 12 }),
       ]),
     );
     children.push(
       ui.row({ justify: "between", w: "full", gap: 8, help: s.rateTip ? s.rateTip : undefined }, [
-        ui.text("速率", { size: 12, color: "text-weak" }),
+        ui.text(I18n.T("metric.rate"), { size: 12, color: "text-weak" }),
         ui.text(s.rateText + " tok/s", { size: 12 }),
       ]),
     );
     children.push(
       ui.row({ justify: "between", w: "full", gap: 8 }, [
-        ui.text("会话", { size: 12, color: "text-weak" }),
-        ui.text(s.turns + " 轮 · " + s.steps + " 步", { size: 12 }),
+        ui.text(I18n.T("metric.session"), { size: 12, color: "text-weak" }),
+        ui.text(I18n.T("metric.turnsSteps", { turns: s.turns, steps: s.steps }), { size: 12 }),
       ]),
     );
     return ui.col(cardStyle, children);
@@ -539,7 +547,7 @@ module.exports = plugin.defineWindow(function (ctx) {
       const hitText = s.hitPct !== null ? Math.round(s.hitPct) + "%" : "—";
       const parts = [];
       if (s.ctxPct !== null) parts.push(Math.round(s.ctxPct) + "%");
-      parts.push("缓存命中率 " + hitText);
+      parts.push(I18n.T("pill.cacheHit", { hit: hitText }));
       parts.push(s.rateText + " tok/s");
       const label = parts.join(" · ");
       let icon;
@@ -552,7 +560,7 @@ module.exports = plugin.defineWindow(function (ctx) {
     renderMenu: function (view, props) {
       const s = stats;
       if (!s || (props.sessionId && s.sessionId !== props.sessionId)) return null;
-      const version = changed.Version() + ":" + (props.sessionId || "");
+      const version = changed.Version() + ":" + (props.sessionId || "") + ":" + localeTick;
       return view.Memo("pill-menu", version, function () {
         return buildContextCard(s);
       });

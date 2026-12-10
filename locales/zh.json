@@ -1,0 +1,19 @@
+{
+  "pill.cacheHit": "缓存命中率 {{hit}}",
+  "card.contextUsed": "上下文已用 {{pct}}%",
+  "card.contextUsedPlain": "上下文已用",
+  "card.breakdownLoading": "拆分数据读取中…",
+  "cat.system": "系统提示词",
+  "cat.tools": "工具定义",
+  "cat.messages": "对话消息",
+  "metric.total": "总用量",
+  "metric.input": "输入",
+  "metric.output": "输出",
+  "metric.cacheRead": "缓存读取",
+  "metric.cacheWrite": "缓存写入",
+  "metric.rate": "速率",
+  "metric.session": "会话",
+  "metric.turnsSteps": "{{turns}} 轮 · {{steps}} 步",
+  "rate.tipTurn": "整轮 {{tokens}} tok ÷ 生成时长 {{seconds}}s",
+  "rate.tipPrevTurn": "上一轮 {{tokens}} tok ÷ 生成时长 {{seconds}}s"
+}

@@ -1,0 +1,19 @@
+{
+  "pill.cacheHit": "Cache hit {{hit}}",
+  "card.contextUsed": "Context used {{pct}}%",
+  "card.contextUsedPlain": "Context used",
+  "card.breakdownLoading": "Loading breakdown…",
+  "cat.system": "System prompt",
+  "cat.tools": "Tool definitions",
+  "cat.messages": "Conversation",
+  "metric.total": "Total",
+  "metric.input": "Input",
+  "metric.output": "Output",
+  "metric.cacheRead": "Cache reads",
+  "metric.cacheWrite": "Cache writes",
+  "metric.rate": "Rate",
+  "metric.session": "Session",
+  "metric.turnsSteps": "{{turns}} turns · {{steps}} steps",
+  "rate.tipTurn": "Whole turn {{tokens}} tok ÷ {{seconds}}s generation",
+  "rate.tipPrevTurn": "Previous turn {{tokens}} tok ÷ {{seconds}}s generation"
+}
