@@ -22,6 +22,8 @@ module.exports = plugin.defineWindow(function (ctx) {
   const Server = ctx.GetService("Server");
   const Models = ctx.GetService("Models");
   const I18n = ctx.GetService("I18n");
+  const Store = ctx.GetService("Store");
+  const ConsoleSvc = ctx.GetService("Console");
   const changed = ctx.CreateSignal();
 
   let stats = null;
@@ -36,6 +38,12 @@ module.exports = plugin.defineWindow(function (ctx) {
   const limitCache = {};
   let stickyRate = null;
   let localeTick = 0;
+  let lastRateText = "";
+  const lastRateStore = Store.Value("last-rate", null);
+  try {
+    const savedRate = lastRateStore.Get();
+    if (typeof savedRate === "number" && savedRate > 0) stickyRate = savedRate;
+  } catch (e) {}
 
   function asList(json) {
     if (Array.isArray(json)) return json;
@@ -77,17 +85,31 @@ module.exports = plugin.defineWindow(function (ctx) {
     return (async function () {
       const byId = {};
       let cursor;
-      let triedNext = false;
-      for (let page = 0; page < 40; page++) {
+      let altCursor;
+      for (let page = 0; page < 60; page++) {
         let path =
           "/api/session/" +
           Server.EncodeUri(sessionId) +
           "/message?limit=100&order=desc";
         if (cursor) path += "&cursor=" + Server.EncodeUri(cursor);
         const res = await Server.RequestAsync("GET", path);
-        if (!res || !res.ok) break;
+        if (!res || !res.ok) {
+          if (altCursor && altCursor !== cursor) {
+            cursor = altCursor;
+            altCursor = undefined;
+            continue;
+          }
+          break;
+        }
         const list = asList(res.json);
-        if (list.length === 0) break;
+        if (list.length === 0) {
+          if (altCursor && altCursor !== cursor) {
+            cursor = altCursor;
+            altCursor = undefined;
+            continue;
+          }
+          break;
+        }
         let added = 0;
         for (const m of list) {
           const lm = lightOf(m);
@@ -97,17 +119,19 @@ module.exports = plugin.defineWindow(function (ctx) {
           }
         }
         const cur = (res.json && res.json.cursor) || {};
-        const next = cur.previous || cur.next || undefined;
-        if (!next || next === cursor) break;
+        const primary = cur.next || cur.previous || undefined;
+        const secondary = primary === cur.next ? cur.previous : cur.next;
+        altCursor = secondary && secondary !== primary ? secondary : undefined;
+        if (!primary || primary === cursor) break;
         if (added === 0) {
-          if (!triedNext && cur.next && cur.next !== cursor) {
-            triedNext = true;
-            cursor = cur.next;
+          if (altCursor && altCursor !== cursor) {
+            cursor = altCursor;
+            altCursor = undefined;
             continue;
           }
           break;
         }
-        cursor = next;
+        cursor = primary;
       }
       const all = Object.values(byId).sort(function (a, b) {
         return a.created - b.created;
@@ -259,10 +283,12 @@ module.exports = plugin.defineWindow(function (ctx) {
         const fetched = await fetchAllLight(sessionId);
         fullList = fetched.list;
         counts = { turns: fetched.turns, steps: fetched.steps };
-        countsFor = sessionId;
-        fullFor = sessionId;
-        rawFor = null;
-        lastRawAt = 0;
+        if (fetched.list.length > 0) {
+          countsFor = sessionId;
+          fullFor = sessionId;
+          rawFor = null;
+          lastRawAt = 0;
+        }
       } else {
         mergeLight(list);
       }
@@ -331,11 +357,10 @@ module.exports = plugin.defineWindow(function (ctx) {
         const curFinished = !!(curLast && curLast.completed);
         if (curSteps.length > 0 && !cur.missing && cur.num > 0 && cur.denMs > 0) {
           stickyRate = cur.num / (cur.denMs / 1000);
+          try { lastRateStore.Set(stickyRate); } catch (e) {}
           rateText = fmt.fmtRate(stickyRate);
           rateTip =
             I18n.T("rate.tipTurn", { tokens: fmt.fmtTokens(cur.num), seconds: (cur.denMs / 1000).toFixed(1) });
-        } else if (curFinished) {
-          rateText = "—";
         } else {
           // 本轮进行中: 显示上一轮的速率(重启后也从全量消息历史算出, 不依赖内存)
           let shown = null;
@@ -354,8 +379,27 @@ module.exports = plugin.defineWindow(function (ctx) {
             const prev = rateOf(prevSteps);
             if (prevSteps.length > 0 && !prev.missing && prev.num > 0 && prev.denMs > 0) {
               shown = prev.num / (prev.denMs / 1000);
+              try { lastRateStore.Set(shown); } catch (e) {}
               shownTip =
                 I18n.T("rate.tipPrevTurn", { tokens: fmt.fmtTokens(prev.num), seconds: (prev.denMs / 1000).toFixed(1) });
+            }
+          }
+          if (shown === null) {
+            const pageLight = list.map(lightOf).sort(function (a, b) { return a.created - b.created; });
+            const pStart = turnStartIndex(pageLight);
+            let pEnd = pStart;
+            while (pEnd > 0) {
+              const pm = pageLight[pEnd - 1];
+              if (pm.type === "idle" || pm.type === "user" || pm.type === "synthetic") pEnd--;
+              else break;
+            }
+            const pPrevStart = pEnd > 0 ? turnStartIndex(pageLight.slice(0, pEnd)) : 0;
+            const pPrevSteps = pageLight.slice(pPrevStart, pEnd).filter(function (m) { return m.type === "assistant"; });
+            const pPrev = rateOf(pPrevSteps);
+            if (pPrevSteps.length > 0 && !pPrev.missing && pPrev.num > 0 && pPrev.denMs > 0) {
+              shown = pPrev.num / (pPrev.denMs / 1000);
+              shownTip = I18n.T("rate.tipPrevTurn", { tokens: fmt.fmtTokens(pPrev.num), seconds: (pPrev.denMs / 1000).toFixed(1) });
+              try { lastRateStore.Set(shown); } catch (e) {}
             }
           }
           if (shown === null && stickyRate !== null) shown = stickyRate;
@@ -364,6 +408,17 @@ module.exports = plugin.defineWindow(function (ctx) {
             rateTip = shownTip;
           }
         }
+        if (rateText === "—" && lastRateText !== "—") {
+          try {
+            ConsoleSvc.Warn(
+              "usage-panel rate unavailable: full=" + (fullList ? fullList.length : 0) +
+              " start=" + start + " curSteps=" + curSteps.length +
+              " curMissing=" + cur.missing + " curNum=" + cur.num +
+              " curFinished=" + curFinished,
+            );
+          } catch (e) {}
+        }
+        lastRateText = rateText;
       }
 
       const usage = await fetchCtxUsage(enc);

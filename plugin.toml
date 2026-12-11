@@ -3,3 +3,6 @@ name = "用量面板"
 version = "1.0.0"
 contract = "1.15"
 description = "当前会话的输入/输出 token、缓存命中率、token 速率与上下文占用, 显示在窗口底部"
+
+[[stores]]
+name = "last-rate"
